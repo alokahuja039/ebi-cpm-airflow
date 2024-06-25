@@ -1,0 +1,88 @@
+version: '3.1'
+
+x-common:
+  &common
+  stdin_open: &common-stdin true # docker run -i
+  tty: &common-tty true
+  restart: &common-restart always
+  extra_hosts: &common-extra_hosts
+    - "host.docker.internal:host-gateway"
+  image: &common-image
+    airflow-milk:1.0.0
+  volumes:
+    &common-vol
+    - ${NFS_AIRFLOWDATA}/dags:/usr/local/airflow/dags
+    - ${NFS_AIRFLOWDATA}/logs:/usr/local/airflow/logs
+    - ./config:/usr/local/airflow/config
+    - ./plugins:/usr/local/airflow/plugins
+    - /var/run/docker.sock:/var/run/docker.sock
+  env_file:
+    &common-env
+    - .env
+  networks:
+    &common-network
+    - app-tier
+
+networks:
+  app-tier:
+    driver: bridge 
+services:
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - ./sql:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "airflow" ]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    restart: always
+    ports:
+      - 5432:5432
+    networks:
+      - app-tier
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8990:8080
+    networks:
+      - app-tier
+  airflow-webserver:
+    <<: *common
+    entrypoint: config/webserver_entry.sh
+    #mem_limit: 6g
+    #memswap_limit: 6g
+    ports:
+      - 8080:8080
+
+  airflow-scheduler:
+    <<: *common
+    entrypoint: config/scheduler_entry.sh
+    #mem_limit: 6g
+    #memswap_limit: 6g
+    ports:
+      - 8081:8081
+  airflow-worker:
+    <<: *common
+    entrypoint: config/worker_entry.sh
+    #mem_limit: 6g
+    #memswap_limit: 6g
+    hostname:  ${ALIAS_NAME}
+    ports:
+      - 8082:8082
+      - 8793:8793
+  redis:
+    image: redis:5.0.5
+    #cpus: 0.5
+    #mem_reservation: "10M"
+    ##mem_limit: "250M"
+    ports:
+      - 6379:6379
+
+    networks:
+      - app-tier

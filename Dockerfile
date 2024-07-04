@@ -31,7 +31,7 @@ RUN export JAVA_HOME
 
 USER airflow
 
-RUN pip install --no-cache-dir install pymssql PyGreSQL argcomplete pycurl apache-airflow-providers-microsoft-mssql mysql-connector-python mysqlclient pandas SQLAlchemy apache-airflow-providers-docker yfinance apache-airflow-providers-ssh minio JayDeBeApi dicttoxml presto-python-client XlsxWriter python-gnupg apache-airflow-providers-http apache-airflow-providers-slack filesplit shortuuid openpyxl trino
+RUN pip install --no-cache-dir install pymssql PyGreSQL argcomplete pycurl apache-airflow-providers-microsoft-mssql mysql-connector-python mysqlclient pandas SQLAlchemy apache-airflow-providers-docker yfinance apache-airflow-providers-ssh minio JayDeBeApi dicttoxml presto-python-client XlsxWriter python-gnupg apache-airflow-providers-http apache-airflow-providers-slack filesplit shortuuid openpyxl trino 'apache-airflow[amazon]'
 USER root
 
 COPY ./config/* ${AIRFLOW_HOME}/config/

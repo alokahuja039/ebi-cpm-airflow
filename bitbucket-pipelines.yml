@@ -9,18 +9,21 @@ pipelines:
   branches:
     develop:
       - parallel:
-        - step:
-            name: 'Build and Test'
-            script:
-                - python3 deployments/deploy.py
-        - step:
-            name: 'Lint'
-            script:
-              - echo "Your linting goes here..."
-        - step:
-            name: 'Security scan'
-            script:
-              - echo "Your security scan goes here..."
+          - step:
+              name: 'Build and Test'
+              script:
+                - echo "Your build and test goes here..."
+                - docker images
+              services:
+                - docker
+          - step:
+              name: 'Lint'
+              script:
+                - echo "Your linting goes here..."
+          - step:
+              name: 'Security scan'
+              script:
+                - echo "Your security scan goes here..."
 
       # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
       - step:
@@ -39,33 +42,33 @@ pipelines:
             #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/dags/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u baselake-admin -i cp -r /tmp/dags/*  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
             #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
     master:
-          - parallel:
-            - step:
-                name: 'Build and Test'
-                script:
-                  - echo "Your build and test goes here..."
-            - step:
-                name: 'Lint'
-                script:
-                  - echo "Your linting goes here..."
-            - step:
-                name: 'Security scan'
-                script:
-                  - echo "Your security scan goes here..."
-
-          # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
+      - parallel:
           - step:
-              name: 'Deployment to Production'
-              deployment: production
-              trigger: 'manual'
+              name: 'Build and Test'
               script:
-                - echo "Your deployment to production script goes here..."
-                #- cat shellhub_fingerprint >> ~/.ssh/known_hosts
-                #- (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
-                #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow/;mkdir -p airflow/"
-                #- python3 deployments/deploy.py
-                #- scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow/dags
-                #- TARGET_HOSTS=(${PRO_TARGET_HOSTS})
-                #- echo "Targets:${TARGET_HOSTS}"
-                #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/dags/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u baselake-admin -i cp -r /tmp/dags/*  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
-                #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
+                - echo "Your build and test goes here..."
+          - step:
+              name: 'Lint'
+              script:
+                - echo "Your linting goes here..."
+          - step:
+              name: 'Security scan'
+              script:
+                - echo "Your security scan goes here..."
+
+      # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
+      - step:
+          name: 'Deployment to Production'
+          deployment: production
+          trigger: 'manual'
+          script:
+            - echo "Your deployment to production script goes here..."
+            #- cat shellhub_fingerprint >> ~/.ssh/known_hosts
+            #- (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
+            #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow/;mkdir -p airflow/"
+            #- python3 deployments/deploy.py
+            #- scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow/dags
+            #- TARGET_HOSTS=(${PRO_TARGET_HOSTS})
+            #- echo "Targets:${TARGET_HOSTS}"
+            #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/dags/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u baselake-admin -i cp -r /tmp/dags/*  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
+            #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"

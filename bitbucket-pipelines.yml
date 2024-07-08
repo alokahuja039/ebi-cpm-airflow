@@ -7,7 +7,7 @@ image: atlassian/default-image:3
 
 pipelines:
   branches:
-    develop:
+    staging:
       - parallel:
           - step:
               name: 'Build and Test'
@@ -41,7 +41,7 @@ pipelines:
             #- echo "Targets:${TARGET_HOSTS}"
             #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/dags/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u baselake-admin -i cp -r /tmp/dags/*  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
             #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
-    master:
+    production:
       - parallel:
           - step:
               name: 'Build and Test'

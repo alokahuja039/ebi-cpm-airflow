@@ -16,12 +16,7 @@ pipelines:
                 - source deployments/image_settings.sh
                 - echo "IMAGE_NAME:${IMAGE_NAME}"
                 - echo "IMAGE_REPLACED_VERSION:${IMAGE_REPLACED_VERSION}"
-                - docker build \
-                  --cache-from $IMAGE_NAME:latest \
-                  --tag $IMAGE_NAME:$IMAGE_REPLACED_VERSION \
-                  --tag $IMAGE_NAME:latest \
-                  --file ./Dockerfile \
-                  "."
+                - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_REPLACED_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
                 - docker images
                 - docker image rm $IMAGE_NAME:latest
                 - docker images

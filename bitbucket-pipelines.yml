@@ -19,6 +19,8 @@ pipelines:
                 - echo "IMAGE_VERSION:${IMAGE_VERSION}"
                 - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
                 - docker images
+                - docker save $IMAGE_NAME:latest | gzip > $IMAGE_NAME_$IMAGE_VESION_ZIP.tar.gz
+                - ls
                 #- docker image rm $IMAGE_NAME:latest
                 #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
                 #- docker images
@@ -40,6 +42,7 @@ pipelines:
           trigger: 'manual'
           script:
             - echo "Your deployment to staging script goes here..."
+            - ls
             #- cat shellhub_fingerprint >> ~/.ssh/known_hosts
             #- (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
             #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow/;mkdir -p airflow/"

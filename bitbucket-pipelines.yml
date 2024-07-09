@@ -19,7 +19,7 @@ pipelines:
                 - echo "IMAGE_VERSION:${IMAGE_VERSION}"
                 - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
                 - docker images
-                - docker save $IMAGE_NAME:latest | gzip > $IMAGE_NAME_$IMAGE_VESION_ZIP.tar.gz
+                - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
                 - ls
                 #- docker image rm $IMAGE_NAME:latest
                 #- docker image rm $IMAGE_NAME:$IMAGE_VERSION

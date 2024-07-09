@@ -13,7 +13,8 @@ pipelines:
               name: 'Build and Test'
               script:
                 - echo "Your build and test goes here..."
-                - docker images
+                - docker build
+                - echo $BITBUCKET_BUILD_NUMBER
               services:
                 - docker
           - step:

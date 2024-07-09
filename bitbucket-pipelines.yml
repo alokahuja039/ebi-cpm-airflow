@@ -8,38 +8,32 @@ image: atlassian/default-image:3
 pipelines:
   branches:
     staging:
-      - parallel:
-          - step:
-              name: 'Build and Test'
-              script:
-                - echo "Your build and test goes here..."
-                - docker images
-                - source deployments/image_settings.sh
-                - echo "IMAGE_NAME:${IMAGE_NAME}"
-                - echo "IMAGE_VERSION:${IMAGE_VERSION}"
-                - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
-                - docker images
-                - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
-                - ls
-                #- docker image rm $IMAGE_NAME:latest
-                #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
-                #- docker images
-              services:
-                - docker
-              artifacts:
-                - ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
-          - step:
-              name: 'Lint'
-              script:
-                - echo "Your linting goes here..."
-                - ls
-          - step:
-              name: 'Security scan'
-              script:
-                - echo "Your security scan goes here..."
-                - ls
-
+      - step:
+          name: 'Build and Test'
+          script:
+            - echo "Your build and test goes here..."
+            - docker images
+            - source deployments/image_settings.sh
+            - echo "IMAGE_NAME:${IMAGE_NAME}"
+            - echo "IMAGE_VERSION:${IMAGE_VERSION}"
+            - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
+            - docker images
+            - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - ls
+            #- docker image rm $IMAGE_NAME:latest
+            #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
+            #- docker images
+          services:
+            - docker
+          artifacts:
+            - ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
       # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
+      - step:
+          name: 'Security scan'
+          script:
+            - echo "Your security scan goes here..."
+            - ls
+
       - step:
           name: 'Deployment to Staging'
           deployment: staging

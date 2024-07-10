@@ -44,20 +44,21 @@ pipelines:
             - cat deployments/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
 
       - step:
-          name: 'Deployment to Staging'
+          name: 'Uploading image to Staging'
           deployment: staging
           trigger: 'manual'
           script:
+            - source deployments/image_settings.sh
             - echo "Your deployment to staging script goes here..."
             - ls
             #- cat shellhub_fingerprint >> ~/.ssh/known_hosts
             #- (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
             #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow/;mkdir -p airflow/"
-            #- python3 deployments/deploy.py
-            #- scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow/dags
+            #- scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             #- TARGET_HOSTS=(${STG_TARGET_HOSTS})
             #- echo "Targets:${TARGET_HOSTS}"
-            #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/dags/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u baselake-admin -i cp -r /tmp/dags/*  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
+            - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${TARGET_HOST_IMAGE}:/tmp/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST_IMAGE} \"pwd; sudo -u USUARIO-ADMIN -i cp -r /tmp/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u baselake-admin -i rm -r /tmp/image/*;\"" ;
+            #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/image/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u USUARIO-ADMIN -i docker load -i /tmp/dags/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
             #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
     production:
       - parallel:

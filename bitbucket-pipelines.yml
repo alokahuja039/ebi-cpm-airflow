@@ -27,7 +27,7 @@ pipelines:
             - cat README.md > ./version.txt
             - cat README.md > ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - ls
-            - ps
+            - pwd
           services:
             - docker
           artifacts:

@@ -41,7 +41,7 @@ pipelines:
             - echo "Your security scan goes here..."
             - source deployments/image_settings.sh
             - ls
-            - cat ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            #- cat ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
 
       - step:
           name: 'Deployment to Staging'

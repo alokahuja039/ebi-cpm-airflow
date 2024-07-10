@@ -16,23 +16,26 @@ pipelines:
             - source deployments/image_settings.sh
             - echo "IMAGE_NAME:${IMAGE_NAME}"
             - echo "IMAGE_VERSION:${IMAGE_VERSION}"
-            - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
+            #- docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
             - docker images
-            - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            #- docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - ls
             #- docker image rm $IMAGE_NAME:latest
             #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
             #- docker images
+            - npm run get-version --silent > ./version.txt
           services:
             - docker
           artifacts:
-            - ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            #- ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - version.txt
       # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
       - step:
           name: 'Security scan'
           script:
             - echo "Your security scan goes here..."
             - ls
+            - cat ./version.txt
 
       - step:
           name: 'Deployment to Staging'

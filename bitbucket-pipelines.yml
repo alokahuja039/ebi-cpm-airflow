@@ -16,6 +16,7 @@ pipelines:
             - source deployments/image_settings.sh
             - echo "IMAGE_NAME:${IMAGE_NAME}"
             - echo "IMAGE_VERSION:${IMAGE_VERSION}"
+            - mkdir /deployments/infra_deploy
             #- docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
             - docker images
             #- docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
@@ -25,7 +26,7 @@ pipelines:
             #- docker images
             - touch deployments/version.txt
             - cat README.md > deployments/version.txt
-            - cat README.md > deployments/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - cat README.md > deployments/infra_deploy/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - ls
             - pwd
           services:
@@ -33,7 +34,7 @@ pipelines:
           artifacts:
             #- ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - deployments/*.txt
-            - deployments/*.tar.gz
+            - infra_deploy
       # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
       - step:
           name: 'Security scan'
@@ -41,7 +42,7 @@ pipelines:
             - echo "Your security scan goes here..."
             - source deployments/image_settings.sh
             - ls
-            - cat deployments/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - cat deployments/infra_deploy/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
 
       - step:
           name: 'Uploading image to Staging'
@@ -53,12 +54,13 @@ pipelines:
             - ls
             #- cat shellhub_fingerprint >> ~/.ssh/known_hosts
             #- (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
-            #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow/;mkdir -p airflow/"
-            #- scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow_image/;mkdir -p airflow_image/"
+            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/infra_deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
             #- TARGET_HOSTS=(${STG_TARGET_HOSTS})
             #- echo "Targets:${TARGET_HOSTS}"
-            - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${TARGET_HOST_IMAGE}:/tmp/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST_IMAGE} \"pwd; sudo -u USUARIO-ADMIN -i cp -r /tmp/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u baselake-admin -i rm -r /tmp/image/*;\"" ;
-            #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/image/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u USUARIO-ADMIN -i docker load -i /tmp/dags/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
+            - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOST_IMAGE}:/tmp/airflow_image/; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST_IMAGE} \"pwd; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/docker-compose.yml /AirflowData/docker-compose.yml; sudo -u baselake-admin -i rm -r /tmp/airflow_image/*;\"" ;
+            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u USUARIO-ADMIN -i docker load -i /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; docker ps;\"" ;done
+            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u USUARIO-ADMIN -i docker-compose;\"" ;done
             #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
     production:
       - parallel:

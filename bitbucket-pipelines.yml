@@ -23,6 +23,7 @@ pipelines:
             #- docker image rm $IMAGE_NAME:latest
             #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
             #- docker images
+            - touch version.txt
             - npm run get-version --silent > ./version.txt
           services:
             - docker

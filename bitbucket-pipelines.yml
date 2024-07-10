@@ -23,17 +23,13 @@ pipelines:
             #- docker image rm $IMAGE_NAME:latest
             #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
             #- docker images
-            - touch version.txt
-            - cat README.md > ./version.txt
             - cat README.md > ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - ls
           services:
             - docker
           artifacts:
             #- ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
-            - version.txt
-            - ebi-airflow_1_0_0.tar.gz
-            - ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - ./*.tar.gz
       # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
       - step:
           name: 'Security scan'

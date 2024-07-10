@@ -23,8 +23,8 @@ pipelines:
             #- docker image rm $IMAGE_NAME:latest
             #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
             #- docker images
-            - touch ./version.txt
-            - cat README.md > ./version.txt
+            - touch deployments/version.txt
+            - cat README.md > deployments/version.txt
             - cat README.md > deployments/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - ls
             - pwd
@@ -32,8 +32,8 @@ pipelines:
             - docker
           artifacts:
             #- ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
-            - *.txt
-            - eployments/*.gz
+            - deployments/*.txt
+            - deployments/*.tar.gz
       # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
       - step:
           name: 'Security scan'

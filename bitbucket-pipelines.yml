@@ -16,7 +16,7 @@ pipelines:
             - source deployments/image_settings.sh
             - echo "IMAGE_NAME:${IMAGE_NAME}"
             - echo "IMAGE_VERSION:${IMAGE_VERSION}"
-            - mkdir /deployments/infra_deploy
+            - mkdir ./deployments/infra_deploy
             - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
             - docker images
             - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz

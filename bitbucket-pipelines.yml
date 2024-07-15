@@ -38,7 +38,6 @@ pipelines:
 
       - step:
           name: 'Uploading image to Staging'
-          deployment: staging
           trigger: 'manual'
           script:
             - source deployments/image_settings.sh
@@ -53,7 +52,6 @@ pipelines:
             - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
       - step:
           name: 'Unzip image Staging'
-          deployment: staging
           trigger: 'manual'
           script:
             - source deployments/image_settings.sh

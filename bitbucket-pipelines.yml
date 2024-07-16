@@ -51,7 +51,7 @@ pipelines:
             - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOST_IMAGE}:/tmp/airflow_image/; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST_IMAGE} \"pwd; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/docker-compose.yml /AirflowData/docker-compose.yml; sudo -u baselake-admin -i rm -r /tmp/airflow_image/*;\"" ;
             - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
       - step:
-          name: 'Unzip image in Staging'
+          name: 'Load image in Staging'
           trigger: 'manual'
           script:
             - source deployments/image_settings.sh

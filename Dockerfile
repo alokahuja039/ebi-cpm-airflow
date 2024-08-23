@@ -22,7 +22,7 @@ RUN apt-get update && apt-get install -y \
 
 USER airflow
 
-RUN pip install --no-cache-dir --user install pymssql==2.3.0 PyGreSQL==6.0.1 pycurl==7.45.3 apache-airflow-providers-microsoft-mssql==3.9.0 mysql-connector-python==9.0.0 mysqlclient==2.2.4 pandas==2.2.2 SQLAlchemy==2.0.32 apache-airflow-providers-docker==3.13.0 apache-airflow-providers-ssh==3.13.0 dicttoxml==1.7.16 XlsxWriter==3.2.0 apache-airflow-providers-http==4.13.0 apache-airflow-providers-slack==8.9.0 filesplit==4.0.1 shortuuid==1.0.13 openpyxl==3.1.5
+RUN pip install --no-cache-dir pymssql==2.3.0 PyGreSQL==6.0.1 pycurl==7.45.3 apache-airflow-providers-microsoft-mssql==3.9.0 mysql-connector-python==8.3.0 mysqlclient==2.2.4 pandas==2.2.2 SQLAlchemy==1.4.52 apache-airflow-providers-docker==3.13.0 apache-airflow-providers-ssh==3.13.0 dicttoxml==1.7.16 XlsxWriter==3.2.0 apache-airflow-providers-http==4.13.0 apache-airflow-providers-slack==8.9.0 filesplit==4.0.1 shortuuid==1.0.13 openpyxl==3.1.5
 USER root
 
 COPY ./config/* ${AIRFLOW_HOME}/config/

@@ -13,8 +13,8 @@ x-common:
     &common-vol
     - ${NFS_AIRFLOWDATA}/dags:/usr/local/airflow/dags
     - ${NFS_AIRFLOWDATA}/logs:/usr/local/airflow/logs
-    - ./config:/usr/local/airflow/config
-    - ./plugins:/usr/local/airflow/plugins
+    - ${NFS_AIRFLOWDATA}:/usr/local/airflow/config
+    - ${NFS_AIRFLOWDATA}/plugins:/usr/local/airflow/plugins
     - /var/run/docker.sock:/var/run/docker.sock
   env_file:
     &common-env
@@ -27,36 +27,9 @@ networks:
   app-tier:
     driver: bridge 
 services:
-  db:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow
-      POSTGRES_DB: airflow
-    volumes:
-      - ./sql:/var/lib/postgresql/data
-    healthcheck:
-      test: [ "CMD", "pg_isready", "-U", "airflow" ]
-      interval: 10s
-      retries: 5
-      start_period: 5s
-    restart: always
-    ports:
-      - 5432:5432
-    networks:
-      - app-tier
-  adminer:
-    image: adminer
-    restart: always
-    ports:
-      - 8990:8080
-    networks:
-      - app-tier
   airflow-webserver:
     <<: *common
     entrypoint: config/webserver_entry.sh
-    #mem_limit: 6g
-    #memswap_limit: 6g
     ports:
       - 8080:8080
     healthcheck:
@@ -69,8 +42,6 @@ services:
   airflow-scheduler:
     <<: *common
     entrypoint: config/scheduler_entry.sh
-    #mem_limit: 6g
-    #memswap_limit: 6g
     healthcheck:
       test: [ "CMD", "curl", "--fail", "http://localhost:8974/health" ]
       interval: 30s

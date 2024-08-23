@@ -13,7 +13,7 @@ x-common:
     &common-vol
     - ${NFS_AIRFLOWDATA}/dags:/usr/local/airflow/dags
     - ${NFS_AIRFLOWDATA}/logs:/usr/local/airflow/logs
-    - ${NFS_AIRFLOWDATA}:/usr/local/airflow/config
+    - ${NFS_AIRFLOWDATA}/config:/usr/local/airflow/config
     - ${NFS_AIRFLOWDATA}/plugins:/usr/local/airflow/plugins
     - /var/run/docker.sock:/var/run/docker.sock
   env_file:
@@ -58,8 +58,6 @@ services:
     ports:
       - 8082:8082
       - 8793:8793
-    #mem_limit: 6g
-    #memswap_limit: 6g
     healthcheck:
       # yamllint disable rule:line-length
       test:

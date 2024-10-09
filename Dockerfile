@@ -12,9 +12,9 @@ RUN usermod -G docker airflow
 
 RUN apt-get update && apt-get install -y \
     python3-pip=23.0.1+dfsg-1 \
-    libcurl4-gnutls-dev=8.10.1-1 \
+    libcurl4-gnutls-dev \
     python3-dev=3.11.2-1+b1 \
-    libpq-dev=17.0-1 \
+    libpq-dev \
     default-libmysqlclient-dev=1.1.0 \
     default-mysql-client=1.1.0 \
     && apt-get clean;

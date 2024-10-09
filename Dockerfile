@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y \
     libpq-dev=16.4-1.pgdg120+1 \
     default-libmysqlclient-dev=1.1.0 \
     default-mysql-client=1.1.0 \
-    && apt-get clean
+    && apt-get clean;
 
 
 USER airflow

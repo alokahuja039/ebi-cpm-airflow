@@ -1,0 +1,69 @@
+version: '3.1'
+
+x-common:
+  &common
+  stdin_open: &common-stdin true # docker run -i
+  tty: &common-tty true
+  restart: &common-restart always
+  extra_hosts: &common-extra_hosts
+    - "host.docker.internal:host-gateway"
+  image: &common-image
+     airflow-si:1.0.0
+  volumes:
+    &common-vol
+    - ${NFS_AIRFLOWDATA}/dags:/usr/local/airflow/dags
+    - ${NFS_AIRFLOWDATA}/logs:/usr/local/airflow/logs
+    - ${NFS_AIRFLOWDATA}/config:/usr/local/airflow/config
+    - ${NFS_AIRFLOWDATA}/plugins:/usr/local/airflow/plugins
+    - /var/run/docker.sock:/var/run/docker.sock
+  env_file:
+    &common-env
+    - .env
+  networks:
+    &common-network
+    - app-tier
+
+networks:
+  app-tier:
+    driver: bridge 
+services:
+  airflow-webserver:
+    <<: *common
+    entrypoint: config/webserver_entry.sh
+    ports:
+      - 8080:8080
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://localhost:8080/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  airflow-scheduler:
+    <<: *common
+    entrypoint: config/scheduler_entry.sh
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://localhost:8974/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    ports:
+      - 8974:8974
+
+  airflow-worker:
+    <<: *common
+    hostname:  ${ALIAS_NAME}
+    entrypoint: config/worker_entry.sh
+    ports:
+      - 8082:8082
+      - 8793:8793
+    healthcheck:
+      # yamllint disable rule:line-length
+      test:
+        - "CMD-SHELL"
+        - 'celery --app airflow.providers.celery.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}" || celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s

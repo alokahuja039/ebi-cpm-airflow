@@ -1,0 +1,108 @@
+# This is an example Starter pipeline configuration
+# Use a skeleton to build, test and deploy using manual and parallel steps
+# -----
+# You can specify a custom docker image from Docker Hub as your build environment.
+
+image: atlassian/default-image:3
+
+pipelines:
+  branches:
+    staging:
+      - step:
+          name: 'Build and Test'
+          script:
+            - echo "Your build and test goes here..."
+            - docker images
+            - source deployments/image_settings.sh
+            - echo "IMAGE_NAME:${IMAGE_NAME}"
+            - echo "IMAGE_VERSION:${IMAGE_VERSION}"
+            - mkdir ./deployments/infra_deploy
+            - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
+            - docker images
+            - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - ls
+            #- docker image rm $IMAGE_NAME:latest
+            #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
+            #- docker images
+            #- touch deployments/version.txt
+            #- cat README.md > deployments/version.txt
+            #- cat README.md > deployments/infra_deploy/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - ls
+            - pwd
+          services:
+            - docker
+          artifacts:
+            #- ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            #- deployments/*.txt
+            - infra_deploy
+
+      - step:
+          name: 'Uploading image to Staging'
+          trigger: 'manual'
+          script:
+            - source deployments/image_settings.sh
+            - echo "Your deployment to staging script goes here..."
+            - cat shellhub_fingerprint >> ~/.ssh/known_hosts
+            - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
+            - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow_image/;mkdir -p airflow_image/"
+            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/infra_deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
+            - TARGET_HOSTS=(${STG_TARGET_HOSTS})
+            - echo "Targets:${TARGET_HOSTS}"
+            - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOST_IMAGE}:/tmp/airflow_image/; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST_IMAGE} \"pwd; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/docker-compose.yml /AirflowData/docker-compose.yml; sudo -u baselake-admin -i rm -r /tmp/airflow_image/*;\"" ;
+            - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
+      - step:
+          name: 'Load image in Staging'
+          trigger: 'manual'
+          script:
+            - source deployments/image_settings.sh
+            - echo "Your deployment to staging script goes here..."
+            - ls
+            - cat shellhub_fingerprint >> ~/.ssh/known_hosts
+            - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
+            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u USUARIO-ADMIN -i docker load -i /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; docker ps;\"" ;done
+            #COMPONENT_NAME, COMPONENT_ALIAS
+      - step:
+          name: 'Containers creation in Staging'
+          deployment: staging
+          trigger: 'manual'
+          script:
+            - source deployments/image_settings.sh
+            - echo "Your deployment to staging script goes here..."
+            - ls
+            - cat shellhub_fingerprint >> ~/.ssh/known_hosts
+            - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
+            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u USUARIO-ADMIN -i docker-compose down $INTANCE_TYPE; sudo -u USUARIO-ADMIN -i docker-compose --project-directory /AirflowData -f [/AirflowData/docker-compose.yml] up -d --force-recreate $INTANCE_TYPE; i=0; while [  \"$( docker container inspect -f '{{.State.Health.Status}}' f6704c8e0ea3 )\" != \"healthy\" -a $i -le 6 ]; do if [ \"$( docker container inspect -f '{{.State.Health.Status}}' f6704c8e0ea3 )\" = \"unhealthy\" -o $i -le 5 ]; then echo \"Container not healthy, please check it out\"; fi; sleep 5; ((i++)); done; echo \"container created\"; rm /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz\"" ;done
+
+
+
+    production:
+      - parallel:
+          - step:
+              name: 'Build and Test'
+              script:
+                - echo "Your build and test goes here..."
+          - step:
+              name: 'Lint'
+              script:
+                - echo "Your linting goes here..."
+          - step:
+              name: 'Security scan'
+              script:
+                - echo "Your security scan goes here..."
+
+      # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
+      - step:
+          name: 'Deployment to Production'
+          deployment: production
+          trigger: 'manual'
+          script:
+            - echo "Your deployment to production script goes here..."
+            - cat shellhub_fingerprint >> ~/.ssh/known_hosts
+            - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
+            - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow/;mkdir -p airflow/"
+            - python3 deployments/deploy.py
+            #- scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow/dags
+            #- TARGET_HOSTS=(${PRO_TARGET_HOSTS})
+            #- echo "Targets:${TARGET_HOSTS}"
+            #- for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow/dags/* ${TARGET_HOST}:/tmp/dags; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u baselake-admin -i cp -r /tmp/dags/*  /AirflowData/dags; sudo -u baselake-admin -i rm -r /tmp/dags/*;\"" ;done
+            #- ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"

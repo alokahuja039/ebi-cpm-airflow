@@ -20,7 +20,6 @@ pipelines:
             - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
             - docker images
             - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
-            - ls
             #- docker image rm $IMAGE_NAME:latest
             #- docker image rm $IMAGE_NAME:$IMAGE_VERSION
             #- docker images
@@ -45,7 +44,7 @@ pipelines:
             - cat shellhub_fingerprint >> ~/.ssh/known_hosts
             - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
             - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow_image/;mkdir -p airflow_image/"
-            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} deployments/infra_deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
+            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} infra_deploy ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
             - TARGET_HOSTS=(${STG_TARGET_HOSTS})
             - echo "Targets:${TARGET_HOSTS}"
             - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOST_IMAGE}:/tmp/airflow_image/; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST_IMAGE} \"pwd; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/docker-compose.yml /AirflowData/docker-compose.yml; sudo -u baselake-admin -i rm -r /tmp/airflow_image/*;\"" ;

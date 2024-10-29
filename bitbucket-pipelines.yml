@@ -18,7 +18,7 @@ pipelines:
             # - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - mkdir ./deployments/deploy/
             - cp ./my_image.tar.gz ./deployments/deploy/
-            - cp ./ docker-compose.yml ./deployments/deploy/
+            - cp ./docker-compose.yml ./deployments/deploy/
             # Uploading Image to Staging
             - echo "Uploading Image to Staging"
             - cat shellhub_fingerprint >> ~/.ssh/known_hosts

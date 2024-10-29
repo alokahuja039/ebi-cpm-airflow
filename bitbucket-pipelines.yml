@@ -30,6 +30,8 @@ pipelines:
             - pwd
           services:
             - docker
+          caches:
+            - docker
           artifacts:
             - ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             #- deployments/*.txt

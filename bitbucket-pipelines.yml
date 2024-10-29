@@ -23,8 +23,8 @@ pipelines:
             #- touch deployments/version.txt
             #- cat README.md > deployments/version.txt
             #- cat README.md > deployments/infra_deploy/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
-            - ls
-            - pwd
+            # - ls
+            # - pwd
           services:
             - docker
           caches:

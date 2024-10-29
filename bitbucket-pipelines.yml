@@ -8,7 +8,7 @@ pipelines:
   branches:
     develop:
       - step:
-          name: 'Build and Test'
+          name: 'Build & Test Image / Uploading Image to Staging'
           script:
             - echo "Your build and test goes here..."
             - docker images
@@ -26,19 +26,6 @@ pipelines:
             #- cat README.md > deployments/infra_deploy/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             # - ls
             # - pwd
-          services:
-            - docker
-          caches:
-            - docker
-          artifacts:
-            - ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
-            #- deployments/*.txt
-            # - infra_deploy
-
-      - step:
-          name: 'Uploading image to Staging'
-          trigger: 'manual'
-          script:
             - source deployments/image_settings.sh
             - echo "Your deployment to staging script goes here..."
             - cat shellhub_fingerprint >> ~/.ssh/known_hosts
@@ -48,7 +35,11 @@ pipelines:
             - TARGET_HOSTS=(${STG_TARGET_HOSTS})
             - echo "Targets:${TARGET_HOSTS}"
             - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOST_IMAGE}:/tmp/airflow_image/; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST_IMAGE} \"pwd; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u USUARIO-ADMIN -i cp -r /tmp/airflow_image/docker-compose.yml /AirflowData/docker-compose.yml; sudo -u baselake-admin -i rm -r /tmp/airflow_image/*;\"" ;
-            - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"
+            - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"            
+          services:
+            - docker
+          caches:
+            - docker
       - step:
           name: 'Load image in Staging'
           trigger: 'manual'

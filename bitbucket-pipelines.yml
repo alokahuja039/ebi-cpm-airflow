@@ -13,15 +13,16 @@ pipelines:
           script:
             # Build & Test Image
             - echo "Build & Test Image"
-            - source deployments/image_settings.sh
-            - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
-            - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            # - source deployments/image_settings.sh
+            # - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
+            # - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             # Uploading Image to Staging
             - echo "Uploading Image to Staging"
             - cat shellhub_fingerprint >> ~/.ssh/known_hosts
             - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
             - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow_image/;mkdir -p airflow_image/"
-            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
+            # - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
+            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./my_image.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
             - TARGET_HOSTS=(${STG_TARGET_HOSTS})
             - echo "Targets:${TARGET_HOSTS}"
             - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOSTS}:/tmp/airflow_image/;

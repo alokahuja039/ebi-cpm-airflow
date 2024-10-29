@@ -24,7 +24,7 @@ pipelines:
             - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_image/
             - TARGET_HOSTS=(${STG_TARGET_HOSTS})
             - echo "Targets:${TARGET_HOSTS}"
-            - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOSTS}:/tmp/airflow_image/; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOSTS} \"pwd; sudo -u worker-admin -i cp -r /tmp/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; sudo -u worker-admin -i cp -r /tmp/airflow_image/docker-compose.yml /AirflowData/docker-compose.yml; sudo -u worker-admin -i rm -r /tmp/airflow_image/*;\"" ;
+            - ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_image/* ${TARGET_HOSTS}:/tmp/airflow_image/;
             # Load image in Staging
             - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u worker-admin -i docker load -i /AirflowData/airflow_image/${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz; docker ps;\"" ;done
             - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "rm -r /tmp/airflow"

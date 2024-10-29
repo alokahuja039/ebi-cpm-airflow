@@ -13,11 +13,11 @@ pipelines:
           script:
             # Build & Test Image
             - echo "Build & Test Image"
-            # - source deployments/image_settings.sh
-            # - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
-            # - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - source deployments/image_settings.sh
+            - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
+            - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
             - mkdir ./deployments/deploy/
-            - cp ./my_image.tar.gz ./deployments/deploy/
+            - cp ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ./deployments/deploy/
             - cp ./docker-compose.yml ./deployments/deploy/
             # Uploading Image to Staging
             - echo "Uploading Image to Staging"

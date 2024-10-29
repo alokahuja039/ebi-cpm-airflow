@@ -9,6 +9,7 @@ pipelines:
     develop:
       - step:
           name: 'Build & Test Image / Uploading Image to Staging'
+          deployment: staging
           script:
             - echo "Your build and test goes here..."
             - docker images
@@ -42,6 +43,7 @@ pipelines:
             - docker
       - step:
           name: 'Load image in Staging'
+          deployment: staging
           trigger: 'manual'
           script:
             - source deployments/image_settings.sh

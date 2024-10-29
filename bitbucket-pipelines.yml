@@ -28,7 +28,7 @@ pipelines:
             - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./deployments/deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_imgs/
             - TARGET_HOSTS=(${STG_TARGET_HOSTS})
             - echo "Targets:${TARGET_HOSTS}"
-            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_imgs/* ${TARGET_HOST}:/tmp/imgs; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u worker-admin -i cp -r /tmp/imgs/* /SharedData/imgs; sudo -u worker-admin -i rm -r /tmp/imgs/*;\"" ;done
+            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_imgs/* ${TARGET_HOST}:/tmp/imgs; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u worker-admin -i cp -r /tmp/imgs/* /SharedData/imgs; rm -r /tmp/imgs/*;\"" ;done
           services:
             - docker
           caches:

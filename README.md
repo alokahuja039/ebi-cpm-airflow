@@ -1,29 +1,52 @@
-# README #
+# Airflow Components
 
-This README would normally document whatever steps are necessary to get your application up and running.
+## Overview
 
-### What is this repository for? ###
+This repository contains the componet definitions to deploy the project solution.
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+### Version
 
-### How do I get set up? ###
+* 1.0.0
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+## Setup Instructions
 
-### Contribution guidelines ###
+Follow the instructions below to set up and work with new features.
 
-* Writing tests
-* Code review
-* Other guidelines
+### Configuration
 
-### Who do I talk to? ###
+* Ensure you have read and write permissions enabled.
 
-* Repo owner or admin
-* Other community or team contact
+### Dependencies
+
+* Docker
+* Docker Compose
+
+### Running Tests
+
+* Run your tests locally before creating a pull request.
+
+### Deployment Instructions
+
+* Follow the deployment steps outlined in the deployment documentation.
+
+## Contribution Guidelines
+
+### Writing Tests
+
+* Create tests following the provided test template.
+
+### Code Review
+
+* Create a pull request from your `feature` branch to the `develop` branch.
+* Reviewers will validate code standards and merge the `feature` if no changes are requested.
+* Once the pull request is merged, the development pipeline will automatically start.
+
+### Other Guidelines
+
+* Use [Git Flow](https://nvie.com/posts/a-successful-git-branching-model/) to maintain the branching standard.
+
+## Contact
+
+For any questions or issues, please contact:
+
+* Jorge Villanueva: [jorge.villanueva@atomic32.com](mailto:jorge.villanueva@atomic32.com)

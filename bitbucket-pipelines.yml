@@ -2,34 +2,61 @@
 # Use a skeleton to build, test and deploy using manual and parallel steps
 # -----
 # You can specify a custom docker image from Docker Hub as your build environment.
-
 image: atlassian/default-image:3
 
 pipelines:
-  default:
-    - parallel:
+  branches:
+    develop:
       - step:
-          name: 'Build and Test'
+          name: "Build, Test & Deploy Image"
+          deployment: staging
           script:
-            - echo "Your build and test goes here..."
+            # Build & Test Image
+            - echo "Build & Test Image"
+            - source deployments/image_settings.sh
+            - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
+            - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - mkdir ./deployments/deploy/
+            - cp ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ./deployments/deploy/
+            - cp ./docker-compose.yml ./deployments/deploy/
+            # Uploading Image to Staging
+            - echo "Uploading Image to Staging"
+            - cat shellhub_fingerprint >> ~/.ssh/known_hosts
+            - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
+            - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow_imgs/;mkdir -p airflow_imgs/"
+            # - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_imgs/
+            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./deployments/deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_imgs/
+            - TARGET_HOSTS=(${STG_TARGET_HOSTS})
+            - echo "Targets:${TARGET_HOSTS}"
+            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_imgs/* ${TARGET_HOST}:/tmp/imgs; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u worker-admin -i cp -r /tmp/imgs/* /SharedData/imgs; rm -r /tmp/imgs/*;\"" ;done
+          services:
+            - docker
+          caches:
+            - docker
+    main:
       - step:
-          name: 'Lint'
+          name: "Build, Test & Deploy Image"
+          deployment: production
           script:
-            - echo "Your linting goes here..."
-      - step:
-          name: 'Security scan'
-          script:
-            - echo "Your security scan goes here..."
-
-    # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
-    - step:
-        name: 'Deployment to Staging'
-        deployment: staging
-        script:
-          - echo "Your deployment to staging script goes here..."
-    - step:
-        name: 'Deployment to Production'
-        deployment: production
-        trigger: 'manual'
-        script:
-          - echo "Your deployment to production script goes here..."
+            # Build & Test Image
+            - echo "Build & Test Image"
+            - source deployments/image_settings.sh
+            - docker build --cache-from $IMAGE_NAME:latest --tag $IMAGE_NAME:$IMAGE_VERSION --tag $IMAGE_NAME:latest --file ./Dockerfile "."
+            - docker save $IMAGE_NAME:latest | gzip > ${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz
+            - mkdir ./deployments/deploy/
+            - cp ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ./deployments/deploy/
+            - cp ./docker-compose.yml ./deployments/deploy/
+            # Uploading Image to Staging
+            - echo "Uploading Image to Staging"
+            - cat shellhub_fingerprint >> ~/.ssh/known_hosts
+            - (umask  077 ; echo $BB_PIPELINES_KEY | base64 --decode > ~/.ssh/id_rsa)
+            - ssh -i ~/.ssh/id_rsa -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "cd /tmp; rm -rf airflow_imgs/;mkdir -p airflow_imgs/"
+            # - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./${IMAGE_NAME}_${IMAGE_VESION_ZIP}.tar.gz ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_imgs/
+            - scp -pr -i ~/.ssh/id_rsa -P ${SHELLHUB_PORT} ./deployments/deploy/* ${BB_PIPELINES_USER}@${SHELLHUB_HOST}:/tmp/airflow_imgs/
+            - TARGET_HOSTS=(${PRO_TARGET_HOSTS})
+            - echo "Targets:${TARGET_HOSTS}"
+            - for TARGET_HOST in "${TARGET_HOSTS[@]}"; do ssh -p ${SHELLHUB_PORT} -tt ${BB_PIPELINES_USER}@${SHELLHUB_HOST} "scp -pr -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' /tmp/airflow_imgs/* ${TARGET_HOST}:/tmp/imgs; ssh -o 'UserKnownHostsFile=/dev/null' -o 'StrictHostKeyChecking=no' -tt ${TARGET_HOST} \"pwd; sudo -u worker-admin -i cp -r /tmp/imgs/* /SharedData/imgs; rm -r /tmp/imgs/*;\"" ;done
+          services:
+            - docker
+          caches:
+            - docker

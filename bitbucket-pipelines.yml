@@ -10,6 +10,10 @@ pipelines:
       - step:
           name: "Build, Test & Deploy Image"
           deployment: staging
+          size: 4x
+          runtime:
+              cloud:
+                atlassian-ip-ranges: true          
           script:
             # Build & Test Image
             - echo "Build & Test Image"
@@ -37,6 +41,10 @@ pipelines:
       - step:
           name: "Build, Test & Deploy Image"
           deployment: production
+          size: 4x
+          runtime:
+              cloud:
+                atlassian-ip-ranges: true          
           script:
             # Build & Test Image
             - echo "Build & Test Image"

@@ -8,7 +8,7 @@ x-common:
   extra_hosts: &common-extra_hosts
     - "host.docker.internal:host-gateway"
   image: &common-image
-     airflow-si:1.0.0
+     ebi-airflow:latest
   volumes:
     &common-vol
     - ${NFS_AIRFLOWDATA}/dags:/usr/local/airflow/dags
